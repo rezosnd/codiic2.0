@@ -184,12 +184,42 @@ const HWF_CSS = `
   font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
 }
 .hwf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Big back-to-top arrow */
+.hwf-top-btn {
+  display: inline-flex; align-items: center; gap: 16px;
+  background: none; border: 0; padding: 0; color: inherit;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: .85;
+  transition: opacity .25s ease;
+}
+.hwf-top-btn:hover { opacity: 1; }
+.hwf-top-circle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: clamp(52px, 6vw, 72px); height: clamp(52px, 6vw, 72px);
+  border-radius: 999px;
+  border: 0.5px solid color-mix(in srgb, var(--hwf-ink) 40%, transparent);
+  color: var(--hwf-ink);
+  background: color-mix(in srgb, var(--hwf-ink) 5%, transparent);
+  animation: hwf-float 2.8s ease-in-out infinite;
+  transition: border-color .3s ease, color .3s ease, background .3s ease, box-shadow .3s ease;
+}
+.hwf-top-btn:hover .hwf-top-circle {
+  border-color: #D5AD5C; color: #D5AD5C;
+  background: color-mix(in srgb, #D5AD5C 14%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, #D5AD5C 8%, transparent), 0 14px 30px -10px rgba(0,0,0,.45);
+}
+.hwf-top-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; opacity: 1; }
+.hwf-top-arrow { width: clamp(22px, 2.4vw, 30px); height: clamp(22px, 2.4vw, 30px); }
+@keyframes hwf-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
 @media (max-width: 720px) {
   .hwf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 18px; }
   .hwf-brand { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hwf-col a, .hwf-up { transition: none; }
+  .hwf-top-circle { animation: none; }
 }
 `
 
@@ -523,8 +553,22 @@ export default function HalftoneWordmarkFooter({
       </div>
       <div className="hwf-rule">
         {backToTop ? (
-          <button type="button" className="hwf-up" onClick={toTop}>
-            Back to top ↑
+          <button type="button" className="hwf-top-btn" onClick={toTop} aria-label="Back to top">
+            Back to top
+            <span className="hwf-top-circle" aria-hidden="true">
+              <svg
+                className="hwf-top-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 19V5" />
+                <path d="m5 12 7-7 7 7" />
+              </svg>
+            </span>
           </button>
         ) : null}
       </div>

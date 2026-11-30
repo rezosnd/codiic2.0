@@ -2,67 +2,51 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
-import InteractiveBentoGallery, {
-  type MediaItemType,
-} from "@/components/ui/interactive-bento-gallery";
+import FlexCarousel from "@/components/ui/FlexCarousel";
 
-/* ─── Bento media — CODIIC industries ─────────────────────────────────────── */
-const MEDIA_ITEMS: MediaItemType[] = [
+/* ─── Carousel media — CODIIC industries ──────────────────────────────────── */
+const CAROUSEL_ITEMS = [
   {
-    id: 1,
-    type: "image",
+    src: "/images/industries/retail.jpg",
+    alt: "Retail storefront",
     title: "Retail & D2C eCommerce",
-    desc: "Storefronts, multi-currency checkout & WhatsApp tracking updates.",
-    url: "/images/industries/retail.jpg",
-    span: "md:col-span-2 md:row-span-4 sm:col-span-2 sm:row-span-3",
+    subtitle: "Storefronts, checkout & WhatsApp tracking",
   },
   {
-    id: 2,
-    type: "image",
+    src: "/images/industries/services.jpg",
+    alt: "Service professionals at work",
     title: "Services & Consultants",
-    desc: "Booking calendars, agent assignment & automated reminders.",
-    url: "/images/industries/services.jpg",
-    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
+    subtitle: "Booking, assignment & reminders",
   },
   {
-    id: 3,
-    type: "image",
+    src: "/images/industries/real-estate.jpg",
+    alt: "Modern property exterior",
     title: "Real Estate & Developers",
-    desc: "Property pages, lead capture & AI voice-booked site visits.",
-    url: "/images/industries/real-estate.jpg",
-    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
+    subtitle: "Property pages, leads & site visits",
   },
   {
-    id: 7,
-    type: "image",
+    src: "/images/website-builder-studio.jpg",
+    alt: "Website builder studio interface",
     title: "Website Studio",
-    desc: "Drag-and-drop themes, pages & instant publish.",
-    url: "/images/website-builder-studio.jpg",
-    span: "md:col-span-2 md:row-span-2 sm:col-span-2 sm:row-span-2",
+    subtitle: "Drag-and-drop themes & instant publish",
   },
   {
-    id: 4,
-    type: "image",
+    src: "/images/industries/agencies.jpg",
+    alt: "Creative agency team",
     title: "Creative Agencies",
-    desc: "Rapid client launches, multi-client inbox & retainer invoicing.",
-    url: "/images/industries/agencies.jpg",
-    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
+    subtitle: "Client launches, inbox & invoicing",
   },
   {
-    id: 5,
-    type: "image",
+    src: "/images/industries/education.jpg",
+    alt: "Education and coaching",
     title: "Education & Coaching",
-    desc: "Admissions pages, course brochures & automated fee reminders.",
-    url: "/images/industries/education.jpg",
-    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
+    subtitle: "Admissions, courses & fee reminders",
   },
   {
-    id: 6,
-    type: "image",
+    src: "/images/industries/hospitality.jpg",
+    alt: "Hospitality and cafe",
     title: "Hospitality & Cafes",
-    desc: "QR menus, slot reservations & WhatsApp loyalty broadcasts.",
-    url: "/images/industries/hospitality.jpg",
-    span: "md:col-span-2 md:row-span-2 sm:col-span-2 sm:row-span-2",
+    subtitle: "QR menus, reservations & loyalty",
   },
 ];
 
@@ -121,17 +105,31 @@ export const OlearisIndustrySection: React.FC<OlearisIndustrySectionProps> = ({
         </div>
       </div>
 
-      {/* ══ Interactive bento gallery — drag tiles to rearrange, tap to zoom ══ */}
+      {/* ══ Liquid-glass flex carousel — drag, wheel, tap to focus ══ */}
       <div
-        className="relative transition-opacity duration-700"
+        className="relative h-[400px] sm:h-[540px] transition-opacity duration-700"
         style={{ opacity: isInView ? 1 : 0 }}
       >
-        <InteractiveBentoGallery mediaItems={MEDIA_ITEMS} />
+        <FlexCarousel
+          items={CAROUSEL_ITEMS}
+          preset="liquid"
+          intro="rise"
+          fit="landscape"
+          cardHeight={0.52}
+          gap={14}
+          radius={18}
+          squeeze={0.2}
+          focusOnClick
+          captions
+          autoplay
+          interval={0.7}
+          captureWheel={false}
+        />
       </div>
 
       {/* CTA */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-center -mt-6">
+        <div className="flex justify-center mt-6">
           <button
             type="button"
             onClick={onOpenGetStarted}
