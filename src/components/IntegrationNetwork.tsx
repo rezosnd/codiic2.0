@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Globe, Lock, Send } from "lucide-react";
+import { ArrowRight, Globe, Lock, Send } from "lucide-react";
+import GhostCursor from "@/components/ui/GhostCursor";
 import {
   WhatsAppLogo,
   RazorpayLogo,
@@ -307,13 +308,31 @@ const NetworkSVG: React.FC<NetworkSVGProps> = ({
   );
 };
 
+/* ─── Cursor color-reveal CSS ─────────────────────────────────────────────── */
+/* Logos sit dimmed (grayscale); a radial spotlight centred on the cursor      */
+/* reveals the full-colour clone. --mx/--my live on the grid (grid coords),    */
+/* --tx/--ty on each icon box (its offset within the grid).                    */
+const REVEAL_CSS = `
+.int-icon .int-icon-dim { filter: grayscale(1); opacity: .3; }
+.int-icon .int-icon-color { opacity: 0; }
+@keyframes int-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.int-marquee { animation: int-marquee 36s linear infinite; will-change: transform; }
+.int-marquee-rev { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .int-marquee { animation: none; }
+}
+`;
+
 /* ─── Main Section ─────────────────────────────────────────────────────────── */
 
 export const IntegrationNetwork: React.FC<IntegrationNetworkProps> = ({ onOpenGetStarted }) => {
   const sectionRef = useRef<HTMLElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
   const [isInView, setIsInView]       = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [showAll, setShowAll]         = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -333,9 +352,52 @@ export const IntegrationNetwork: React.FC<IntegrationNetworkProps> = ({ onOpenGe
     return () => obs.disconnect();
   }, []);
 
-  const MOBILE_INITIAL = 6;
-  const mobileVisible  = showAll ? INTEGRATIONS : INTEGRATIONS.slice(0, MOBILE_INITIAL);
-  const hiddenCount    = INTEGRATIONS.length - MOBILE_INITIAL;
+  // Cursor spotlight over the travelling marquee: each frame, every colour
+  // clone's opacity is set from its distance to the cursor (gaussian falloff),
+  // so logos light up in colour as they travel under the pointer.
+  useEffect(() => {
+    const el = marqueeRef.current;
+    if (!el) return;
+    const SIGMA = 95;
+    let mx = -1e5;
+    let my = -1e5;
+    let raf = 0;
+    const paint = () => {
+      const gr = el.getBoundingClientRect();
+      el.querySelectorAll<HTMLElement>(".int-icon-color").forEach((ic) => {
+        const r = ic.getBoundingClientRect();
+        const cx = r.left - gr.left + r.width / 2;
+        const cy = r.top - gr.top + r.height / 2;
+        const dx = mx - cx;
+        const dy = my - cy;
+        ic.style.opacity = Math.exp(-(dx * dx + dy * dy) / (2 * SIGMA * SIGMA)).toFixed(3);
+      });
+    };
+    const loop = () => {
+      paint();
+      raf = requestAnimationFrame(loop);
+    };
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      mx = e.clientX - r.left;
+      my = e.clientY - r.top;
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    const leave = () => {
+      mx = -1e5;
+      my = -1e5;
+      paint();
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, []);
 
   return (
     <section
@@ -344,7 +406,28 @@ export const IntegrationNetwork: React.FC<IntegrationNetworkProps> = ({ onOpenGe
       aria-labelledby="integrations-heading"
       className="relative bg-white py-14 sm:py-24 overflow-hidden"
     >
+      <style>{REVEAL_CSS}</style>
       <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" aria-hidden />
+
+      {/* Subtle emerald ghost trail following the cursor over the logo wall */}
+      <GhostCursor
+        color="#0B6B4F"
+        theme="light"
+        size={60}
+        trailLength={38}
+        inertia={0.5}
+        turbulence={0.4}
+        drift={0.2}
+        detail={0.8}
+        grainIntensity={0.04}
+        bloomStrength={0.35}
+        brightness={0.9}
+        clickPuff
+        intro
+        zIndex={30}
+        fadeDelayMs={900}
+        fadeDurationMs={1400}
+      />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -415,84 +498,49 @@ export const IntegrationNetwork: React.FC<IntegrationNetworkProps> = ({ onOpenGe
         </div>
 
         {/* ══════════════════════════════════════════════
-            MOBILE — compact 2-col chips + show-more
-            (hidden on sm and above)
+            Multi-row logo marquee — alternating directions;
+            cursor spotlight reveals each logo in colour
         ══════════════════════════════════════════════ */}
-        <div className="sm:hidden mt-7">
-          <ul className="grid grid-cols-2 gap-2" aria-label="Integrations">
-            {mobileVisible.map((item, i) => {
-              const Logo = item.logo;
-              return (
-                <li
-                  key={item.id}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-[#D8EEF9] border border-[#BCE1F5] active:bg-[#C8E4F3] transition-colors ${isInView ? "animate-tool-in" : "opacity-0"}`}
-                  style={{ animationDelay: `${i * 40}ms` }}
-                >
-                  <span className="w-8 h-8 shrink-0 rounded-xl bg-white ring-1 ring-black/[0.08] flex items-center justify-center shadow-xs">
-                    <Logo className="w-4.5 h-4.5" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[11.5px] font-bold text-[#1F2937] leading-tight truncate">{item.name}</div>
-                    <div className="text-[10px] text-[#374151] leading-tight truncate mt-0.5 font-medium">{item.role}</div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          <button
-            type="button"
-            onClick={() => setShowAll((v) => !v)}
-            className="mt-3 w-full py-2.5 rounded-2xl border border-[#BCE1F5] bg-[#D8EEF9] hover:bg-[#C8E4F3] text-[12.5px] font-bold text-[#1F2937] transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98]"
-          >
-            {showAll ? (
-              <>Show less <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2 8l4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></>
-            ) : (
-              <>+{hiddenCount} more integrations <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></>
-            )}
-          </button>
-        </div>
-
-        {/* ══════════════════════════════════════════════
-            DESKTOP — full 4-col detail grid
-            (hidden on mobile)
-        ══════════════════════════════════════════════ */}
-        <ul
+        <div
+          ref={marqueeRef}
           id="integrations-list"
-          className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-12 sm:mt-14"
+          className="relative mt-12 sm:mt-14 overflow-hidden select-none"
           aria-label="All integrations"
         >
-          {INTEGRATIONS.map((item, i) => {
-            const Logo = item.logo;
-            return (
-              <li
-                key={item.id}
-                className={`group rounded-[20px] bg-[#D8EEF9] hover:bg-[#CEEAF7] border border-[#BCE1F5] hover:border-[#9FD4F1] p-5 transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(17,24,39,0.15)] hover:-translate-y-0.5 ${isInView ? "animate-tool-in" : "opacity-0"}`}
-                style={{ animationDelay: `${i * 50}ms` }}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-11 h-11 shrink-0 rounded-xl bg-white ring-1 ring-black/[0.08] flex items-center justify-center shadow-xs group-hover:shadow-md transition-all duration-300">
-                    <Logo className="w-6 h-6" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[13.5px] font-bold text-[#1F2937] leading-tight truncate">{item.name}</div>
-                    <div className="mt-0.5 text-[11.5px] text-[#374151] leading-snug truncate font-medium">{item.role}</div>
+          <div className="flex flex-col gap-3 sm:gap-4">
+            {[
+              { items: INTEGRATIONS, cls: "int-marquee" },
+              { items: [...INTEGRATIONS.slice(8), ...INTEGRATIONS.slice(0, 8)], cls: "int-marquee int-marquee-rev" },
+            ].map((row, ri) => (
+              <div key={ri} className={`${row.cls} flex w-max`}>
+                {[0, 1].map((copy) => (
+                  <div key={copy} className="flex" aria-hidden={copy === 1 || undefined}>
+                    {row.items.map((item) => {
+                      const Logo = item.logo;
+                      return (
+                        <div
+                          key={`${ri}-${copy}-${item.id}`}
+                          title={item.name}
+                          aria-label={item.name}
+                          className="group flex items-center justify-center w-16 h-16 sm:w-[76px] sm:h-[76px] shrink-0 mr-3 sm:mr-4 rounded-2xl sm:rounded-[20px] bg-[#D8EEF9] hover:bg-[#CEEAF7] border border-[#BCE1F5] hover:border-[#9FD4F1] transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(17,24,39,0.15)]"
+                        >
+                          <span className="int-icon relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white ring-1 ring-black/[0.08] flex items-center justify-center shadow-xs group-hover:shadow-md transition-all duration-300">
+                            <Logo className="int-icon-dim w-5 h-5 sm:w-6 sm:h-6" />
+                            <Logo className="int-icon-color w-5 h-5 sm:w-6 sm:h-6 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
-                <ul className="mt-4 space-y-1.5">
-                  {item.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2 text-[12px] text-[#1F2937] leading-snug font-medium">
-                      <span className="mt-0.5 w-3.5 h-3.5 rounded-full bg-white text-[#0369A1] shadow-2xs flex items-center justify-center shrink-0">
-                        <Check className="w-2 h-2" strokeWidth={3} />
-                      </span>
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            );
-          })}
-        </ul>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {/* soft edge fades */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-white via-white/70 to-transparent" aria-hidden />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-white via-white/70 to-transparent" aria-hidden />
+        </div>
 
         {/* ── Trust line ─────────────────────────────── */}
         <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-[11.5px] text-[#6B7280] text-center">

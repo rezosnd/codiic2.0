@@ -16,6 +16,7 @@ import { FaqSection } from "@/components/FaqSection";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
 import { ChakorFooter } from "@/components/ChakorFooter";
 import { WhatsAppFloatingButton } from "@/components/WhatsAppFloatingButton";
+import { WelcomePopup } from "@/components/WelcomePopup";
 import { BottomBlurBar } from "@/components/BottomBlurBar";
 import { FrostedEmeraldBackdrop } from "@/components/FrostedEmeraldBackdrop";
 import { Skiper31 } from "@/components/ui/text-scroll-animation";
@@ -77,6 +78,9 @@ export default function Home() {
 
       {/* 15. Apple-grade Glassmorphic Dock & Bottom Ambient Blur */}
       <BottomBlurBar />
+
+      {/* 16. Welcome popup — warp-in dialog, 7s after first open */}
+      <WelcomePopup onOpenGetStarted={goToLogin} onOpenSeeHowItWorks={goToLogin} />
     </div>
   );
 }

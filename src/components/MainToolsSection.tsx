@@ -368,7 +368,7 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
         const i = TOOLS.findIndex((t) => t.id === curr);
         return TOOLS[(i + 1) % TOOLS.length].id;
       });
-    }, 3300);
+    }, 700);
     return () => clearInterval(timer);
   }, [isPaused, isInView, activeTab]);
 
