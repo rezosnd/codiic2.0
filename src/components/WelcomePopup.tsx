@@ -111,14 +111,14 @@ const PopupCard: React.FC<WelcomePopupProps> = ({
           </motion.div>
 
           {/* CTAs */}
-          <motion.div {...enter(0.45)} className="mt-6 flex items-center gap-3">
+          <motion.div {...enter(0.45)} className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
                 onOpenGetStarted();
               }}
-              className="group relative flex-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#065F46] to-[#043B2C] px-6 text-sm font-bold text-white shadow-[0_16px_36px_-10px_rgba(6,78,59,0.6)] transition-all duration-200 hover:shadow-[0_20px_44px_-10px_rgba(6,78,59,0.7)] hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer overflow-hidden"
+              className="group relative w-full sm:flex-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#065F46] to-[#043B2C] px-6 text-sm font-bold text-white shadow-[0_16px_36px_-10px_rgba(6,78,59,0.6)] transition-all duration-200 hover:shadow-[0_20px_44px_-10px_rgba(6,78,59,0.7)] hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer overflow-hidden whitespace-nowrap"
             >
               <span
                 aria-hidden
@@ -133,7 +133,7 @@ const PopupCard: React.FC<WelcomePopupProps> = ({
                 setOpen(false);
                 onOpenSeeHowItWorks();
               }}
-              className="inline-flex h-12 items-center justify-center rounded-full border border-[#0C1A33]/12 bg-white px-5 text-sm font-semibold text-[#0C1A33] transition-all duration-200 hover:border-[#0C1A33]/25 hover:bg-[#F7F6F0] active:scale-[0.97] cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex h-12 items-center justify-center rounded-full border border-[#0C1A33]/12 bg-white px-5 text-sm font-semibold text-[#0C1A33] transition-all duration-200 hover:border-[#0C1A33]/25 hover:bg-[#F7F6F0] active:scale-[0.97] cursor-pointer whitespace-nowrap"
             >
               See how it works →
             </button>

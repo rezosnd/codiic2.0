@@ -363,13 +363,14 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
 
   useEffect(() => {
     if (isPaused || !isInView) return;
-    const timer = setInterval(() => {
+    const delay = 15000 + Math.random() * 10000;
+    const timer = setTimeout(() => {
       setActiveTab((curr) => {
         const i = TOOLS.findIndex((t) => t.id === curr);
         return TOOLS[(i + 1) % TOOLS.length].id;
       });
-    }, 700);
-    return () => clearInterval(timer);
+    }, delay);
+    return () => clearTimeout(timer);
   }, [isPaused, isInView, activeTab]);
 
   // Keep the active tab visible inside the horizontally scrollable bar on small screens
