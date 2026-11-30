@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { RupeeOfferPill } from "./RupeeOffer";
+import { Component as SpotlightCursor } from "@/components/ui/spotlight-cursor";
 import { ArrowRight, Check, PhoneCall } from "lucide-react";
 import {
   WebsiteBuilderColorIcon,
@@ -367,7 +368,7 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
         const i = TOOLS.findIndex((t) => t.id === curr);
         return TOOLS[(i + 1) % TOOLS.length].id;
       });
-    }, 7000);
+    }, 3300);
     return () => clearInterval(timer);
   }, [isPaused, isInView, activeTab]);
 
@@ -472,7 +473,7 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
                 onClick={() => setActiveTab(tool.id)}
                 className={`relative flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full border text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                   isActive
-                    ? "bg-[#C6A15B] border-black/20 text-[#111827] shadow-sm font-bold ring-1 ring-black/10"
+                    ? "bg-[#0B1526] border-[#0B1526] text-white shadow-md font-bold ring-1 ring-[#34D399]/40"
                     : "bg-white border-[#E4E2D8] text-[#4B5563] hover:text-[#111827] hover:border-[#C9CFC0]"
                 }`}
               >
@@ -487,26 +488,47 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
         <div
           key={currentTool.id}
           role="tabpanel"
-          className="mt-6 sm:mt-8 rounded-[28px] bg-[#C6A15B] border border-black/10 shadow-[0_24px_50px_-20px_rgba(17,24,39,0.2)] p-5 sm:p-8 lg:p-12 animate-tool-in text-[#111827]"
+          className="mt-6 sm:mt-8 rounded-[28px] bg-[linear-gradient(160deg,#0C1A33_0%,#0A1F26_55%,#06251C_100%)] border border-[#1E293B] shadow-[0_50px_90px_-45px_rgba(11,21,38,0.55)] p-5 sm:p-8 lg:p-12 animate-tool-in text-white relative overflow-hidden"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Inner glows + top accent line + dot texture */}
+          <div className="pointer-events-none absolute -top-32 -left-24 w-80 h-80 rounded-full bg-[#34D399]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-32 -right-24 w-80 h-80 rounded-full bg-[#34D399]/15 blur-3xl" />
+          <div className="pointer-events-none absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-[#34D399]/70 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:26px_26px]" />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative">
             {/* Copy */}
             <div className="lg:col-span-5">
-              <div className="w-14 h-14 flex items-center justify-center drop-shadow-md">
-                <CurrentIcon className="w-14 h-14" />
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-[0_10px_32px_-8px_rgba(52,211,153,0.5)] shrink-0">
+                  <CurrentIcon className="w-9 h-9" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#34D399]">
+                    Module {String(activeIndex + 1).padStart(2, "0")}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-medium text-slate-400">
+                    of {String(TOOLS.length).padStart(2, "0")} · live workspace
+                  </p>
+                </div>
               </div>
-              <h3 className="mt-5 text-3xl sm:text-4xl font-bold text-[#111827] tracking-[-0.03em] leading-[1.08]">
+              <h3 className="mt-5 text-3xl sm:text-4xl font-bold text-white tracking-[-0.03em] leading-[1.08]">
                 {currentTool.title}
               </h3>
-              <p className="mt-4 text-[15px] sm:text-base text-[#3B2E12] leading-relaxed">
+              <p className="mt-4 text-[15px] sm:text-base text-slate-300 leading-relaxed">
                 {currentTool.desc}
               </p>
 
-              <dl className="mt-6 grid grid-cols-2 gap-4">
+              <dl className="mt-6 grid grid-cols-2 gap-3">
                 {currentTool.stats.map((s) => (
-                  <div key={s.label}>
-                    <dt className="text-xs text-[#3B2E12] font-semibold">{s.label}</dt>
-                    <dd className="mt-0.5 text-xl font-bold text-[#111827] tracking-tight">{s.value}</dd>
+                  <div
+                    key={s.label}
+                    className="rounded-xl bg-white/[0.06] border border-white/10 px-3.5 py-3 backdrop-blur-sm"
+                  >
+                    <dt className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">
+                      {s.label}
+                    </dt>
+                    <dd className="mt-0.5 text-xl font-bold text-white tracking-tight">{s.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -515,7 +537,7 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
                 <button
                   type="button"
                   onClick={onOpenGetStarted}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111827] hover:bg-black text-white text-sm font-bold transition-all shadow-md shadow-black/15 active:scale-[0.98] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#34D399] hover:bg-[#6EE7B7] text-[#043B2C] text-sm font-bold transition-all shadow-md shadow-black/30 active:scale-[0.98] cursor-pointer"
                 >
                   Explore {currentTool.title}
                   <ArrowRight className="w-4 h-4" />
@@ -523,12 +545,29 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
                 <button
                   type="button"
                   onClick={onOpenGetStarted}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-bold text-[#111827] bg-white/40 hover:bg-white border border-black/10 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-colors cursor-pointer"
                 >
                   Book a demo
                 </button>
               </div>
-              <RupeeOfferPill className="mt-5" label={`${currentTool.title} included in Pro · from ₹1/day`} />
+              <RupeeOfferPill dark className="mt-5" label={`${currentTool.title} included in Pro · from ₹1/day`} />
+
+              {/* Module tour dots */}
+              <div className="mt-7 flex items-center gap-1.5">
+                {TOOLS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-label={t.title}
+                    onClick={() => setActiveTab(t.id)}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      activeTab === t.id
+                        ? "w-6 bg-[#34D399] shadow-[0_0_10px_rgba(52,211,153,0.6)]"
+                        : "w-1.5 bg-white/20 hover:bg-white/40"
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
 
             {/* Product preview */}
@@ -540,53 +579,83 @@ export const MainToolsSection: React.FC<MainToolsSectionProps> = ({ onOpenGetSta
                   onPointerLeave={resetTilt}
                   className="relative transition-transform duration-300 ease-out"
                 >
-                  <div className="relative aspect-[3/2] rounded-2xl overflow-hidden bg-white border border-black/10 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.35)]">
-                    <div className="absolute inset-0 animate-shot-reveal">
-                      <div className="absolute inset-0 animate-shot-zoom">
-                        <Image
-                          src={currentTool.image}
-                          alt={`${currentTool.title} dashboard in CODIIC`}
-                          fill
-                          sizes="(min-width: 1024px) 720px, 100vw"
-                          className="object-cover object-left-top"
-                          priority={activeIndex === 0}
-                        />
-                      </div>
+                  <div className="rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.7)]">
+                    {/* Browser chrome */}
+                    <div className="flex items-center gap-2.5 bg-[#0D1B31] px-4 py-2.5">
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        <i className="w-2.5 h-2.5 rounded-full bg-[#F87171]" />
+                        <i className="w-2.5 h-2.5 rounded-full bg-[#FBBF24]" />
+                        <i className="w-2.5 h-2.5 rounded-full bg-[#34D399]" />
+                      </span>
+                      <span className="ml-1 flex-1 min-w-0 rounded-md bg-white/[0.08] border border-white/10 px-3 py-1 text-[10px] font-semibold text-slate-300 tracking-wide truncate">
+                        app.codiic.com/{currentTool.id}
+                      </span>
                     </div>
-                    <span
-                      aria-hidden
-                      className="absolute inset-y-0 -left-1 w-1 bg-[#064E3B] shadow-[0_0_24px_6px_rgba(6,78,59,0.55)] animate-shot-scan pointer-events-none"
-                    />
-                    {!isPaused && (
+                    <div className="relative aspect-[3/2] bg-white">
+                      <div className="absolute inset-0 animate-shot-reveal">
+                        <div className="absolute inset-0 animate-shot-zoom">
+                          <Image
+                            src={currentTool.image}
+                            alt={`${currentTool.title} dashboard in CODIIC`}
+                            fill
+                            sizes="(min-width: 1024px) 720px, 100vw"
+                            className="object-cover object-left-top"
+                            priority={activeIndex === 0}
+                          />
+                        </div>
+                      </div>
                       <span
                         aria-hidden
-                        className="absolute bottom-0 left-0 h-[3px] bg-[#064E3B] animate-shot-progress"
+                        className="absolute inset-y-0 -left-1 w-1 bg-[#34D399] shadow-[0_0_24px_6px_rgba(52,211,153,0.55)] animate-shot-scan pointer-events-none"
                       />
-                    )}
+                      {!isPaused && (
+                        <span
+                          aria-hidden
+                          className="absolute bottom-0 left-0 h-[3px] bg-[#34D399] animate-shot-progress"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl bg-white border border-black/10 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.35)] p-4 sm:p-6">
-                  <ToolMockup id={currentTool.id} />
+                <div className="rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.7)]">
+                  <div className="flex items-center gap-2.5 bg-[#0D1B31] px-4 py-2.5">
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      <i className="w-2.5 h-2.5 rounded-full bg-[#F87171]" />
+                      <i className="w-2.5 h-2.5 rounded-full bg-[#FBBF24]" />
+                      <i className="w-2.5 h-2.5 rounded-full bg-[#34D399]" />
+                    </span>
+                    <span className="ml-1 flex-1 min-w-0 rounded-md bg-white/[0.08] border border-white/10 px-3 py-1 text-[10px] font-semibold text-slate-300 tracking-wide truncate">
+                      app.codiic.com/{currentTool.id}
+                    </span>
+                  </div>
+                  <div className="bg-white p-4 sm:p-6">
+                    <ToolMockup id={currentTool.id} />
+                  </div>
                 </div>
               )}
             </div>
           </div>
 
           {/* Highlights */}
-          <div className="hidden md:grid grid-cols-3 gap-6 mt-10 pt-8 border-t border-black/10">
+          <div className="hidden md:grid grid-cols-3 gap-6 mt-10 pt-8 border-t border-white/10 relative">
             {currentTool.highlights.map((h) => (
               <div key={h.title} className="flex items-start gap-3">
-                <span className="mt-0.5 w-6 h-6 rounded-full bg-[#111827] text-[#C6A15B] flex items-center justify-center shrink-0 shadow-xs">
+                <span className="mt-0.5 w-6 h-6 rounded-full bg-[#34D399] text-[#043B2C] flex items-center justify-center shrink-0 shadow-xs">
                   <Check className="w-3.5 h-3.5" strokeWidth={3} />
                 </span>
                 <div>
-                  <h4 className="text-[15px] font-bold text-[#111827] tracking-tight">{h.title}</h4>
-                  <p className="mt-1 text-[13px] text-[#3B2E12] leading-relaxed font-medium">{h.desc}</p>
+                  <h4 className="text-[15px] font-bold text-white tracking-tight">{h.title}</h4>
+                  <p className="mt-1 text-[13px] text-slate-400 leading-relaxed font-medium">{h.desc}</p>
                 </div>
               </div>
             ))}
           </div>
+
+          {/* Cursor spotlight glow */}
+          <SpotlightCursor
+            config={{ radius: 420, brightness: 0.42, color: "#34D399", smoothing: 0.14 }}
+          />
         </div>
       </div>
     </section>

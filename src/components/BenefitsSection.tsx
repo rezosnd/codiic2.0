@@ -23,12 +23,28 @@ const STAGE_STYLE: Record<string, string> = {
   Contacted: "bg-[#F5EFDF] text-[#8F6E2D]",
 };
 
-const ORBIT = [
-  { initials: "VK", color: "#0EA5E9", pos: "top-[18%] left-[16%]" },
-  { initials: "NS", color: "#F97316", pos: "top-[10%] left-[52%]" },
-  { initials: "AJ", color: "#8B5CF6", pos: "top-[42%] left-[78%]" },
-  { initials: "RK", color: "#E11D48", pos: "top-[62%] left-[30%]" },
-  { initials: "SP", color: "#0A5C44", pos: "top-[70%] left-[64%]" },
+const ORBIT_RINGS = [
+  {
+    d: 400,
+    duration: 24,
+    items: [
+      { initials: "VK", color: "#0EA5E9", angle: -155 },
+      { initials: "AJ", color: "#8B5CF6", angle: -25 },
+    ],
+  },
+  {
+    d: 288,
+    duration: 16,
+    items: [
+      { initials: "NS", color: "#F97316", angle: -95 },
+      { initials: "SP", color: "#0A5C44", angle: -35 },
+    ],
+  },
+  {
+    d: 176,
+    duration: 10,
+    items: [{ initials: "RK", color: "#E11D48", angle: -120 }],
+  },
 ];
 
 const FOLLOW_UPS = [
@@ -123,17 +139,50 @@ export const BenefitsSection: React.FC<BenefitsSectionProps> = ({ onOpenGetStart
               </p>
 
               <div className="relative flex-1 mt-4 min-h-[200px]" aria-hidden>
-                {[100, 72, 44].map((size) => (
+                {ORBIT_RINGS.map((ring) => (
                   <span
-                    key={size}
+                    key={ring.d}
                     className="absolute left-1/2 top-[110%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0EA5E9]/20"
-                    style={{ width: `${size * 4}px`, height: `${size * 4}px` }}
+                    style={{ width: `${ring.d}px`, height: `${ring.d}px` }}
                   />
                 ))}
-                {ORBIT.map((o) => (
-                  <span key={o.initials} className={`absolute ${o.pos}`}>
-                    <Avatar initials={o.initials} color={o.color} className="w-11 h-11 text-sm shadow-lg" />
-                  </span>
+                {ORBIT_RINGS.map((ring) => (
+                  <div
+                    key={ring.d}
+                    className="absolute left-1/2 top-[110%] -translate-x-1/2 -translate-y-1/2"
+                    style={{ width: `${ring.d}px`, height: `${ring.d}px` }}
+                  >
+                    <div
+                      className="absolute inset-0"
+                      style={{ animation: `orbitSpin ${ring.duration}s linear infinite` }}
+                    >
+                      {ring.items.map((o) => {
+                        const rad = (o.angle * Math.PI) / 180;
+                        const x = 50 + 50 * Math.cos(rad);
+                        const y = 50 + 50 * Math.sin(rad);
+                        return (
+                          <span
+                            key={o.initials}
+                            className="absolute"
+                            style={{ left: `${x}%`, top: `${y}%` }}
+                          >
+                            <span className="block -translate-x-1/2 -translate-y-1/2">
+                              <span
+                                className="block"
+                                style={{ animation: `orbitSpinRev ${ring.duration}s linear infinite` }}
+                              >
+                                <Avatar
+                                  initials={o.initials}
+                                  color={o.color}
+                                  className="w-11 h-11 text-sm shadow-lg"
+                                />
+                              </span>
+                            </span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>

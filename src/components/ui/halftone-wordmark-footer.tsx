@@ -50,6 +50,8 @@ export interface HalftoneWordmarkFooterProps {
   palette?: { background?: string; ink?: string; warm?: string }
   /** Optional CTA rendered under the brand line. */
   cta?: { label: string; onClick?: () => void }
+  /** Social icon links rendered under the brand line. */
+  socials?: { label: string; href: string; Icon: React.ComponentType<{ className?: string }> }[]
   /** Distance between dot centres, in CSS px. Defaults to 6. */
   dotGap?: number
   /** How far the pointer pushes, in CSS px. Defaults to 80. */
@@ -167,6 +169,14 @@ const HWF_CSS = `
 .hwf-col a:focus-visible, .hwf-up:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; opacity: 1; }
 .hwf-cta { display: inline-block; margin-top: 10px; color: #D5AD5C; opacity: 1; font-weight: 600; }
 .hwf-cta:hover { color: #E2C078; }
+.hwf-socials { display: flex; gap: 8px; margin-top: 16px; }
+.hwf-socials a {
+  display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border-radius: 8px; border: 0.5px solid color-mix(in srgb, var(--hwf-ink) 30%, transparent);
+  color: var(--hwf-ink); text-decoration: none; opacity: .75;
+  transition: opacity .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+}
+.hwf-socials a:hover { opacity: 1; color: #D5AD5C; border-color: #D5AD5C; transform: translateY(-2px); }
 .hwf-rule {
   position: relative; z-index: 1; display: flex; justify-content: flex-end; align-items: center; gap: 16px;
   margin: clamp(18px, 2.6vw, 30px) clamp(20px, 3.4vw, 44px) 0; padding-top: 12px;
@@ -192,6 +202,7 @@ export default function HalftoneWordmarkFooter({
   preset = "night",
   palette,
   cta,
+  socials,
   dotGap = 6,
   radius = 80,
   crop = 0.2,
@@ -480,6 +491,21 @@ export default function HalftoneWordmarkFooter({
             <button type="button" className="hwf-up hwf-cta" onClick={cta.onClick}>
               {cta.label}
             </button>
+          )}
+          {socials && socials.length > 0 && (
+            <div className="hwf-socials">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  aria-label={s.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <s.Icon className="w-3.5 h-3.5" />
+                </a>
+              ))}
+            </div>
           )}
         </div>
         {columns.map((col) => (

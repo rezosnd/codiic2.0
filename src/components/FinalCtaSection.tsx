@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import { motion } from "motion/react";
 import { ArrowRight, Play } from "lucide-react";
+import { FloatingPaths } from "./ui/background-paths";
 import { BipsyncHeroCanvas } from "./BipsyncHeroCanvas";
 import { RupeeOfferPill } from "./RupeeOffer";
 
@@ -29,6 +31,10 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
       {/* Bipsync-inspired Interactive Hexagonal Mesh Background (Dark Theme) */}
       <BipsyncHeroCanvas theme="dark" className="absolute inset-0 pointer-events-none z-0 overflow-hidden" />
 
+      {/* Animated floating paths — emerald streams flowing over the mesh */}
+      <FloatingPaths position={1} color="#34D399" opacity={1} />
+      <FloatingPaths position={-1} color="#9FE8C5" opacity={0.6} />
+
       {/* Background glowing aura in green */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[380px] bg-gradient-to-r from-[#064E3B]/25 via-[#043B2C]/20 to-transparent blur-3xl pointer-events-none rounded-full" />
       <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#064E3B_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
@@ -37,9 +43,29 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
         
         <RupeeOfferPill dark label={pillLabel} />
 
-        {/* Headline */}
+        {/* Headline — staggered letter reveal */}
         <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] max-w-3xl mx-auto">
-          {headline}
+          {headline.split(" ").map((word, wi) => (
+            <span key={wi} className="inline-block mr-3 last:mr-0">
+              {word.split("").map((letter, li) => (
+                <motion.span
+                  key={`${wi}-${li}`}
+                  initial={{ y: 60, opacity: 0 }}
+                  whileInView={{ y: 0, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    delay: wi * 0.08 + li * 0.025,
+                    type: "spring",
+                    stiffness: 160,
+                    damping: 24,
+                  }}
+                  className="inline-block bg-gradient-to-b from-white to-white/75 bg-clip-text text-transparent"
+                >
+                  {letter}
+                </motion.span>
+              ))}
+            </span>
+          ))}
         </h2>
 
         {/* Description */}

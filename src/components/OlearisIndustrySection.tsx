@@ -1,320 +1,73 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  RetailColorIcon,
-  ServicesColorIcon,
-  RealEstateColorIcon,
-  AgenciesColorIcon,
-  EducationColorIcon,
-  HospitalityColorIcon,
-} from "./ColorfulProductIcons";
+import { ArrowRight, Sparkles } from "lucide-react";
+import InteractiveBentoGallery, {
+  type MediaItemType,
+} from "@/components/ui/interactive-bento-gallery";
 
-interface OlearisIndustrySectionProps {
-  onOpenGetStarted: () => void;
-}
-
-/* ─── Data ────────────────────────────────────────────────────────────────── */
-const INDUSTRIES = [
+/* ─── Bento media — CODIIC industries ─────────────────────────────────────── */
+const MEDIA_ITEMS: MediaItemType[] = [
   {
-    id: "retail",
+    id: 1,
+    type: "image",
     title: "Retail & D2C eCommerce",
-    tag: "Storefronts & Orders",
-    icon: RetailColorIcon,
-    desc: "Drag-and-drop storefronts, multi-currency checkout, AI voice order verification, and automated WhatsApp tracking updates.",
-    imageSrc: "/images/industries/retail.jpg",
-    imageAlt: "Modern boutique retail storefront with curated lifestyle displays",
-    accent: "#064E3B",
+    desc: "Storefronts, multi-currency checkout & WhatsApp tracking updates.",
+    url: "/images/industries/retail.jpg",
+    span: "md:col-span-2 md:row-span-4 sm:col-span-2 sm:row-span-3",
   },
   {
-    id: "services",
-    title: "Service Businesses & Consultants",
-    tag: "Bookings & Reminders",
-    icon: ServicesColorIcon,
-    desc: "No-code service pages, online booking calendars, team & agent assignment, and automated appointment reminders.",
-    imageSrc: "/images/industries/services.jpg",
-    imageAlt: "Professional advisory consultants meeting in a bright contemporary office",
-    accent: "#043B2C",
+    id: 2,
+    type: "image",
+    title: "Services & Consultants",
+    desc: "Booking calendars, agent assignment & automated reminders.",
+    url: "/images/industries/services.jpg",
+    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
   },
   {
-    id: "real-estate",
+    id: 3,
+    type: "image",
     title: "Real Estate & Developers",
-    tag: "Site Visits & Deals",
-    icon: RealEstateColorIcon,
-    desc: "Property showcase pages, Facebook/CTWA lead capture, instant WhatsApp floorplan delivery, and AI voice-booked tours.",
-    imageSrc: "/images/industries/real-estate.jpg",
-    imageAlt: "Contemporary architectural residential property development",
-    accent: "#064E3B",
+    desc: "Property pages, lead capture & AI voice-booked site visits.",
+    url: "/images/industries/real-estate.jpg",
+    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
   },
   {
-    id: "agencies",
-    title: "Creative & Marketing Agencies",
-    tag: "Pitches & Retainers",
-    icon: AgenciesColorIcon,
-    desc: "Rapid client site launches, multi-client inbox, Ad Library & Competitor research, and retainer invoicing.",
-    imageSrc: "/images/industries/agencies.jpg",
-    imageAlt: "Creative digital agency team collaborating on digital campaign design",
-    accent: "#043B2C",
+    id: 7,
+    type: "image",
+    title: "Website Studio",
+    desc: "Drag-and-drop themes, pages & instant publish.",
+    url: "/images/website-builder-studio.jpg",
+    span: "md:col-span-2 md:row-span-2 sm:col-span-2 sm:row-span-2",
   },
   {
-    id: "education",
-    title: "Education & Coaching Academies",
-    tag: "Admissions & Leads",
-    icon: EducationColorIcon,
-    desc: "Drag-and-drop admission pages, automated WhatsApp course brochures, counseling call scheduling, and fee reminders.",
-    imageSrc: "/images/industries/education.jpg",
-    imageAlt: "Modern interactive education seminar with active participants",
-    accent: "#064E3B",
+    id: 4,
+    type: "image",
+    title: "Creative Agencies",
+    desc: "Rapid client launches, multi-client inbox & retainer invoicing.",
+    url: "/images/industries/agencies.jpg",
+    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
   },
   {
-    id: "hospitality",
-    title: "Hospitality, Salons & Cafes",
-    tag: "Menus & Bookings",
-    icon: HospitalityColorIcon,
-    desc: "QR digital menus, table & slot reservations, and automated WhatsApp loyalty broadcasts.",
-    imageSrc: "/images/industries/hospitality.jpg",
-    imageAlt: "Aesthetic modern boutique cafe interior with warm natural lighting",
-    accent: "#043B2C",
+    id: 5,
+    type: "image",
+    title: "Education & Coaching",
+    desc: "Admissions pages, course brochures & automated fee reminders.",
+    url: "/images/industries/education.jpg",
+    span: "md:col-span-1 md:row-span-2 sm:col-span-1 sm:row-span-2",
+  },
+  {
+    id: 6,
+    type: "image",
+    title: "Hospitality & Cafes",
+    desc: "QR menus, slot reservations & WhatsApp loyalty broadcasts.",
+    url: "/images/industries/hospitality.jpg",
+    span: "md:col-span-2 md:row-span-2 sm:col-span-2 sm:row-span-2",
   },
 ];
 
-/* ─── Mobile Coverflow ────────────────────────────────────────────────────── */
-function MobileCoverflow({ onOpenGetStarted }: { onOpenGetStarted: () => void }) {
-  const count = INDUSTRIES.length;
-  const [selected, setSelected] = useState(0);
-  const [dragging, setDragging] = useState(false);
-
-  const frameRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const posRef = useRef(0);
-  const targetRef = useRef(0);
-  const widthRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
-  const dragRef = useRef<{ x: number; pos: number; v: number; t: number } | null>(null);
-
-  const ROTATE = 42;
-  const DEPTH = 0.45;
-  const FADE = 0.25;
-  const GAP = 0.10;
-  const FALLOFF = 0.6;
-
-  const indexAt = (pos: number) => ((Math.round(pos) % count) + count) % count;
-
-  const paint = () => {
-    const width = widthRef.current;
-    if (!width) return;
-    const pitch = width * (1 + GAP);
-    const pos = posRef.current;
-    cardRefs.current.forEach((card, index) => {
-      if (!card) return;
-      let offset = index - pos;
-      offset = ((offset % count) + count) % count;
-      if (offset > count / 2) offset -= count;
-      const distance = Math.abs(offset);
-      const ramp = Math.pow(distance, FALLOFF);
-      const tilt = Math.min(ROTATE * ramp, 80) * Math.sign(offset);
-      card.style.transform =
-        `translateX(calc(-50% + ${offset * pitch}px)) translateZ(${-DEPTH * width * ramp}px) rotateY(${-tilt}deg)`;
-      const edge = Math.min(1, Math.max(0, count / 2 - distance));
-      card.style.opacity = String(Math.max(0, 1 - FADE * distance) * edge);
-      card.style.zIndex = String(100 - Math.round(distance));
-    });
-  };
-
-  const settle = (target: number) => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    targetRef.current = target;
-    setSelected(indexAt(target));
-    const step = () => {
-      const remaining = target - posRef.current;
-      if (Math.abs(remaining) < 0.0005) {
-        posRef.current = target;
-        paint();
-        rafRef.current = null;
-        return;
-      }
-      posRef.current += remaining * 0.17;
-      paint();
-      rafRef.current = requestAnimationFrame(step);
-    };
-    rafRef.current = requestAnimationFrame(step);
-  };
-
-  const clampPos = (pos: number) => pos; // loop mode — no clamping
-  const nudge = (by: number) => settle(clampPos(Math.round(targetRef.current) + by));
-
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const measure = () => {
-      const card = cardRefs.current[0];
-      if (!card) return;
-      widthRef.current = card.offsetWidth;
-      paint();
-    };
-    measure();
-    const obs = new ResizeObserver(measure);
-    obs.observe(frame);
-    return () => { obs.disconnect(); if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (rafRef.current !== null) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
-    e.currentTarget.setPointerCapture(e.pointerId);
-    targetRef.current = posRef.current;
-    dragRef.current = { x: e.clientX, pos: posRef.current, v: 0, t: performance.now() };
-    setDragging(true);
-  };
-
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const pitch = widthRef.current * (1 + GAP);
-    if (!pitch) return;
-    const now = performance.now();
-    const prev = posRef.current;
-    posRef.current = drag.pos - (e.clientX - drag.x) / pitch;
-    drag.v = ((posRef.current - prev) / Math.max(now - drag.t, 1)) * 1000;
-    drag.t = now;
-    const idx = indexAt(posRef.current);
-    if (idx !== selected) setSelected(idx);
-    paint();
-  };
-
-  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    dragRef.current = null;
-    setDragging(false);
-    const carried = Math.max(-2, Math.min(2, drag.v * 0.18));
-    settle(Math.round(posRef.current + carried));
-  };
-
-  const active = INDUSTRIES[selected];
-
-  return (
-    <div className="w-full">
-      {/* 3D carousel stage */}
-      <div
-        ref={frameRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        className="relative overflow-visible py-6"
-        style={{
-          perspective: "800px",
-          touchAction: "pan-y",
-          cursor: dragging ? "grabbing" : "grab",
-        }}
-      >
-        <div
-          className="relative mx-auto"
-          style={{
-            height: "clamp(220px, 65vw, 300px)",
-            transformStyle: "preserve-3d",
-          }}
-        >
-          {INDUSTRIES.map((item, index) => (
-            <div
-              key={item.id}
-              ref={(node) => { cardRefs.current[index] = node; }}
-              onClick={() => {
-                if (index === selected) onOpenGetStarted();
-                else settle(index + Math.round((targetRef.current - index) / count) * count);
-              }}
-              className="absolute left-1/2 top-0 overflow-hidden rounded-3xl shadow-2xl will-change-transform select-none"
-              style={{
-                width: "clamp(180px, 54vw, 250px)",
-                height: "clamp(220px, 65vw, 300px)",
-              }}
-            >
-              {/* Photo */}
-              <img
-                src={item.imageSrc}
-                alt={item.imageAlt}
-                draggable={false}
-                className="w-full h-full object-cover"
-              />
-              {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-              {/* Badge */}
-              <div className="absolute top-3 left-3">
-                <span
-                  className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide text-white"
-                  style={{ backgroundColor: `${item.accent}DD`, backdropFilter: "blur(6px)" }}
-                >
-                  {item.tag}
-                </span>
-              </div>
-              {/* Bottom title with brand icon */}
-              <div className="absolute bottom-0 left-0 right-0 p-3.5 flex items-center gap-2.5">
-                <div className="w-8 h-8 shrink-0 flex items-center justify-center drop-shadow-md">
-                  <item.icon className="w-8 h-8 shrink-0" />
-                </div>
-                <p className="text-white text-[13px] font-bold leading-snug">{item.title}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Nav arrows */}
-      <div className="flex items-center justify-center gap-3 -mt-2 mb-4">
-        <button
-          type="button"
-          onClick={() => nudge(-1)}
-          aria-label="Previous"
-          className="w-9 h-9 rounded-full bg-white border border-[#E4E2D8] shadow flex items-center justify-center text-[#111827] hover:bg-[#064E3B] hover:text-white hover:border-[#064E3B] transition-all duration-200 active:scale-95"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-        {/* Dot pagination */}
-        <div className="flex items-center gap-1.5">
-          {INDUSTRIES.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Go to ${INDUSTRIES[i].title}`}
-              onClick={() => settle(i + Math.round((targetRef.current - i) / count) * count)}
-              className="rounded-full transition-all duration-300"
-              style={{
-                width: i === selected ? 20 : 8,
-                height: 8,
-                backgroundColor: i === selected ? "#064E3B" : "#C9CFC0",
-              }}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => nudge(1)}
-          aria-label="Next"
-          className="w-9 h-9 rounded-full bg-white border border-[#E4E2D8] shadow flex items-center justify-center text-[#111827] hover:bg-[#064E3B] hover:text-white hover:border-[#064E3B] transition-all duration-200 active:scale-95"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Active card description */}
-      <div
-        key={selected}
-        className="px-4 text-center"
-        style={{ animation: "industryCaptionIn 0.3s ease both" }}
-      >
-        <p className="text-[12px] text-[#4B5563] leading-relaxed">{active.desc}</p>
-        <button
-          type="button"
-          onClick={onOpenGetStarted}
-          className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-bold text-[#043B2C] hover:text-[#064E3B] transition-colors"
-        >
-          Explore industry solution <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
-    </div>
-  );
+interface OlearisIndustrySectionProps {
+  onOpenGetStarted: () => void;
 }
 
 /* ─── Main Section ────────────────────────────────────────────────────────── */
@@ -366,78 +119,19 @@ export const OlearisIndustrySection: React.FC<OlearisIndustrySectionProps> = ({
             Whether you run a retail shop, advisory practice, or agency anywhere in the world, CODIIC connects your daily customer operations.
           </p>
         </div>
+      </div>
 
-        {/* ══ MOBILE: Coverflow carousel (< md) ══════════════════════════ */}
-        <div className="md:hidden">
-          <MobileCoverflow onOpenGetStarted={onOpenGetStarted} />
+      {/* ══ Interactive bento gallery — drag tiles to rearrange, tap to zoom ══ */}
+      <div
+        className="relative transition-opacity duration-700"
+        style={{ opacity: isInView ? 1 : 0 }}
+      >
+        <InteractiveBentoGallery mediaItems={MEDIA_ITEMS} />
+      </div>
 
-          <div className="mt-7 text-center">
-            <button
-              type="button"
-              onClick={onOpenGetStarted}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#064E3B] hover:bg-[#043B2C] text-white text-[13px] font-bold shadow-lg shadow-[#064E3B]/25 transition-all duration-200 active:scale-[0.97]"
-            >
-              See all industry solutions <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* ══ DESKTOP: Animated 3-col photo grid (md+) ═══════════════════ */}
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 max-w-6xl mx-auto">
-          {INDUSTRIES.map((item, i) => (
-            <div
-              key={item.id}
-              onClick={onOpenGetStarted}
-              className={`group cursor-pointer rounded-3xl bg-white border border-[#DAD8CD] hover:border-[#064E3B]/50 hover:shadow-2xl hover:shadow-[#064E3B]/10 transition-all duration-300 flex flex-col overflow-hidden hover:-translate-y-1 ${
-                isInView ? "opacity-100" : "opacity-0"
-              }`}
-              style={{
-                transition: `opacity 0.5s cubic-bezier(0.22,1,0.36,1) ${i * 80}ms, transform 0.35s ease, box-shadow 0.35s ease, border-color 0.2s ease`,
-                transitionDelay: isInView ? `${i * 80}ms` : "0ms",
-              }}
-            >
-              {/* Photo */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-[#DAD8CD]">
-                <img
-                  src={item.imageSrc}
-                  alt={item.imageAlt}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent pointer-events-none" />
-                {/* Floating badge */}
-                <div className="absolute top-3.5 left-3.5">
-                  <span
-                    className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold text-white border border-white/20"
-                    style={{ backgroundColor: "rgba(0,0,0,0.42)", backdropFilter: "blur(8px)" }}
-                  >
-                    {item.tag}
-                  </span>
-                </div>
-              </div>
-
-              {/* Text with icon */}
-              <div className="p-5 flex flex-col flex-1">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-9 h-9 shrink-0 flex items-center justify-center drop-shadow-xs">
-                    <item.icon className="w-9 h-9 shrink-0" />
-                  </div>
-                  <h3 className="text-[15px] font-bold text-[#111827] group-hover:text-[#043B2C] transition-colors leading-tight">
-                    {item.title}
-                  </h3>
-                </div>
-                <p className="text-[12.5px] text-[#4B5563] leading-relaxed flex-1">{item.desc}</p>
-                <div className="mt-4 pt-3.5 border-t border-[#E6E4DB] flex items-center justify-between text-[11.5px] font-bold text-[#043B2C]">
-                  <span>Explore industry solution</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Desktop CTA */}
-        <div className="hidden md:flex justify-center mt-12">
+      {/* CTA */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-center -mt-6">
           <button
             type="button"
             onClick={onOpenGetStarted}
@@ -448,14 +142,6 @@ export const OlearisIndustrySection: React.FC<OlearisIndustrySectionProps> = ({
           </button>
         </div>
       </div>
-
-      {/* CSS for mobile caption animation */}
-      <style>{`
-        @keyframes industryCaptionIn {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </section>
   );
 };

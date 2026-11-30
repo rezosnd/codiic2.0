@@ -204,7 +204,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenGetStarted, onOpenSeeHowItWork
         {/* Headline */}
         <h1 className="mx-auto mt-4 sm:mt-5 max-w-[1100px] text-[40px] sm:text-6xl lg:text-[80px] font-bold tracking-[-0.035em] leading-[1.04] text-white [text-shadow:0_2px_30px_rgba(3,39,30,0.9)]">
           <span className="block">Everything your business needs.</span>
-          <span className="block text-[#9FE8C6]">All in one place.</span>
+          <span className="block text-[#9FE8C6]">All in one platform.</span>
         </h1>
 
         {/* Description */}

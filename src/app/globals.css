@@ -634,6 +634,18 @@ body {
   }
 }
 
+@keyframes orbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitSpinRev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
 .animate-shot-reveal {
   animation: shotReveal 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
@@ -643,11 +655,11 @@ body {
 }
 
 .animate-shot-zoom {
-  animation: shotZoom 7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: shotZoom 3.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-shot-progress {
-  animation: shotProgress 7s linear both;
+  animation: shotProgress 3.3s linear both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -696,4 +708,82 @@ body {
 .dot-grid {
   background-image: radial-gradient(rgba(6,78,59, 0.14) 1px, transparent 1px);
   background-size: 22px 22px;
+}
+
+/* Comparison-table check badge — soft emerald glow pulse */
+@keyframes checkGlow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 6px rgba(52, 211, 153, 0.25),
+      0 0 0 0 rgba(52, 211, 153, 0.35);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 16px rgba(52, 211, 153, 0.5),
+      0 0 0 5px rgba(52, 211, 153, 0);
+  }
+}
+
+.animate-check-glow {
+  animation: checkGlow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-check-glow {
+    animation: none;
+  }
+}
+
+/* ─── Pointer-tracked glow border (data-glow) ─────────────────────────────── */
+[data-glow]::before,
+[data-glow]::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: calc(var(--border-size) * -1);
+  border: var(--border-size) solid transparent;
+  border-radius: calc(var(--radius) * 1px);
+  background-attachment: fixed;
+  background-size: calc(100% + (2 * var(--border-size))) calc(100% + (2 * var(--border-size)));
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  -webkit-mask:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(#fff, #fff);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(#fff, #fff);
+  mask-composite: exclude;
+}
+
+[data-glow]::before {
+  background-image: radial-gradient(
+    calc(var(--spotlight-size) * 0.75) calc(var(--spotlight-size) * 0.75) at
+    calc(var(--x, 0) * 1px)
+    calc(var(--y, 0) * 1px),
+    hsl(var(--hue, 160) calc(var(--saturation, 80) * 1%) calc(var(--lightness, 55) * 1%) / var(--border-spot-opacity, 0.9)),
+    transparent 100%
+  );
+  filter: brightness(1.8);
+}
+
+[data-glow]::after {
+  background-image: radial-gradient(
+    calc(var(--spotlight-size) * 0.5) calc(var(--spotlight-size) * 0.5) at
+    calc(var(--x, 0) * 1px)
+    calc(var(--y, 0) * 1px),
+    hsl(0 0% 100% / var(--border-light-opacity, 0.65)),
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-glow]::before,
+  [data-glow]::after {
+    display: none;
+  }
 }

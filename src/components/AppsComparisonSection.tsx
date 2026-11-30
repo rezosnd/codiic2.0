@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, Check } from "lucide-react";
 import { createTileIcon, type TileIcon } from "./ColorfulProductIcons";
 
 /* ─── App icons — uniform gradient tiles, CODIIC's own icon language ───────── */
@@ -170,13 +170,6 @@ const CompetitorsIcon = createTileIcon(
   </>
 );
 
-const PortfolioIcon = createTileIcon(
-  "Portfolio",
-  "#FDBA74",
-  "#9A3412",
-  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
-);
-
 const IntegrationsIcon = createTileIcon(
   "Integrations",
   "#7DD3FC",
@@ -269,135 +262,31 @@ const HelpdeskIcon = createTileIcon(
   </>
 );
 
-/* ─── The disconnected stack — real tools businesses juggle today ──────────── */
+/* ─── What CODIIC includes — each feature replaces paid tools ──────────────── */
 
-interface AppDef {
-  /** The third-party tool */
-  name: string;
-  /** The CODIIC module category it maps to */
-  cat: string;
-  icon: TileIcon;
+interface CompareRow {
+  feature: string;
+  replaces: { icon: TileIcon; name: string }[];
+  cost: string;
 }
 
-const APPS: AppDef[] = [
-  { name: "Wix", cat: "Website", icon: WebsiteIcon },
-  { name: "Shopify", cat: "Storefront", icon: StorefrontIcon },
-  { name: "Salesforce", cat: "CRM 360", icon: CrmIcon },
-  { name: "Wati", cat: "Inbox", icon: InboxIcon },
-  { name: "Zapier", cat: "Automation", icon: AutomationIcon },
-  { name: "Chatbase", cat: "AI Assistant", icon: AiIcon },
-  { name: "Pipedrive", cat: "Sales", icon: SalesIcon },
-  { name: "Exotel", cat: "Voice Calls", icon: VoiceIcon },
-  { name: "Mailchimp", cat: "Broadcasts", icon: BroadcastsIcon },
-  { name: "Calendly", cat: "Bookings", icon: BookingsIcon },
-  { name: "Excel", cat: "Catalog", icon: CatalogIcon },
-  { name: "Tableau", cat: "Analytics", icon: AnalyticsIcon },
-  { name: "Foreplay", cat: "Ad Library", icon: AdLibraryIcon },
-  { name: "Triple Whale", cat: "Ad Tracker", icon: AdTrackerIcon },
-  { name: "Similarweb", cat: "Competitors", icon: CompetitorsIcon },
-  { name: "Portfolio", cat: "Portfolio", icon: PortfolioIcon },
-  { name: "Make", cat: "Integrations", icon: IntegrationsIcon },
-  { name: "Notion", cat: "Knowledge", icon: KnowledgeIcon },
-  { name: "Lightspeed", cat: "Retail POS", icon: RetailIcon },
-  { name: "Vyapar", cat: "Invoicing", icon: InvoicingIcon },
-  { name: "Asana", cat: "Projects", icon: ProjectsIcon },
-  { name: "DocuSign", cat: "eSign", icon: SignIcon },
-  { name: "Keka", cat: "HR", icon: HrIcon },
-  { name: "Zendesk", cat: "Helpdesk", icon: HelpdeskIcon },
-];
-
-/* ─── The connected CODIIC modules ─────────────────────────────────────────── */
-
-const MODULES: { name: string; icon: TileIcon }[] = [
-  { name: "Website Builder", icon: WebsiteIcon },
-  { name: "Omnichannel Inbox", icon: InboxIcon },
-  { name: "CRM 360", icon: CrmIcon },
-  { name: "Automation", icon: AutomationIcon },
-  { name: "Sales Tracker", icon: SalesIcon },
-  { name: "AI Voice Calls", icon: VoiceIcon },
-  { name: "Analytics", icon: AnalyticsIcon },
-  { name: "Integrations", icon: IntegrationsIcon },
-];
-
-/* ─── Converging transition: lavender → mint → CODIIC green ────────────────── */
-
-const FLOW_PATHS = [
-  "M60,0 C180,60 360,110 560,168",
-  "M300,0 C360,70 480,120 575,168",
-  "M540,0 C560,80 580,130 596,168",
-  "M660,0 C640,80 620,130 604,168",
-  "M900,0 C840,70 720,120 625,168",
-  "M1140,0 C1020,60 840,110 640,168",
-];
-
-function StackConvergence() {
-  const reducedMotion = useReducedMotion();
-
-  return (
-    <div aria-hidden className="relative w-full h-32 sm:h-44 -my-2 select-none">
-      <svg
-        viewBox="0 0 1200 180"
-        preserveAspectRatio="none"
-        className="block w-full h-full"
-        fill="none"
-      >
-        <defs>
-          <linearGradient id="stackFlowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#DCC9F9" stopOpacity="0.7" />
-            <stop offset="55%" stopColor="#9FE8C5" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#08745A" stopOpacity="1" />
-          </linearGradient>
-        </defs>
-
-        {FLOW_PATHS.map((d, i) => (
-          <React.Fragment key={d}>
-            <motion.path
-              id={`stack-flow-${i}`}
-              d={d}
-              stroke="url(#stackFlowGrad)"
-              strokeWidth={i === 2 || i === 3 ? 2 : 1.3}
-              strokeLinecap="round"
-              opacity={i === 2 || i === 3 ? 0.9 : 0.55}
-              initial={reducedMotion ? false : { pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, margin: "-10% 0px" }}
-              transition={{
-                duration: 1.6,
-                delay: 0.15 + i * 0.1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            />
-            {/* Translucent dots drifting down the two outer curves */}
-            {!reducedMotion && (i === 0 || i === 5) && (
-              <circle r="3" fill="#08745A" opacity="0.55">
-                <animateMotion dur={`${i === 0 ? 7 : 9}s`} repeatCount="indefinite">
-                  <mpath href={`#stack-flow-${i}`} />
-                </animateMotion>
-              </circle>
-            )}
-            {!reducedMotion && i === 3 && (
-              <circle r="2.4" fill="#DCC9F9" opacity="0.9">
-                <animateMotion dur="6s" repeatCount="indefinite">
-                  <mpath href="#stack-flow-3" />
-                </animateMotion>
-              </circle>
-            )}
-          </React.Fragment>
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-/* ─── Fragmented connector hints inside the disconnected grid ──────────────── */
-
-const FRAGMENTS: { cls: string }[] = [
-  { cls: "top-[16%] left-[9%] w-[9%] border-t" },
-  { cls: "top-[16%] right-[18%] w-[7%] border-t" },
-  { cls: "top-[49%] left-[24%] w-[10%] border-t" },
-  { cls: "top-[49%] right-[8%] w-[8%] border-t" },
-  { cls: "top-[82%] left-[14%] w-[8%] border-t" },
-  { cls: "top-[82%] right-[27%] w-[9%] border-t" },
+const ROWS: CompareRow[] = [
+  { feature: "Website & Storefront", replaces: [{ icon: WebsiteIcon, name: "Wix" }, { icon: StorefrontIcon, name: "Shopify" }], cost: "₹2,400/mo" },
+  { feature: "Omnichannel Inbox", replaces: [{ icon: InboxIcon, name: "Wati" }], cost: "₹3,000/mo" },
+  { feature: "AI Assistant", replaces: [{ icon: AiIcon, name: "Chatbase" }], cost: "₹2,800/mo" },
+  { feature: "CRM 360 & Pipeline", replaces: [{ icon: CrmIcon, name: "Salesforce" }, { icon: SalesIcon, name: "Pipedrive" }], cost: "₹8,500/mo" },
+  { feature: "Automation & Integrations", replaces: [{ icon: AutomationIcon, name: "Zapier" }, { icon: IntegrationsIcon, name: "Make" }], cost: "₹4,000/mo" },
+  { feature: "Broadcasts & Drips", replaces: [{ icon: BroadcastsIcon, name: "Mailchimp" }], cost: "₹2,200/mo" },
+  { feature: "AI Voice Calls", replaces: [{ icon: VoiceIcon, name: "Exotel" }], cost: "₹4,500/mo" },
+  { feature: "Bookings & Appointments", replaces: [{ icon: BookingsIcon, name: "Calendly" }], cost: "₹1,200/mo" },
+  { feature: "Catalog & Orders", replaces: [{ icon: CatalogIcon, name: "Excel" }], cost: "₹1,500/mo" },
+  { feature: "Analytics & Reports", replaces: [{ icon: AnalyticsIcon, name: "Tableau" }], cost: "₹7,000/mo" },
+  { feature: "Ad Intelligence", replaces: [{ icon: AdLibraryIcon, name: "Foreplay" }, { icon: AdTrackerIcon, name: "Triple Whale" }, { icon: CompetitorsIcon, name: "Similarweb" }], cost: "₹9,000/mo" },
+  { feature: "Knowledge Base", replaces: [{ icon: KnowledgeIcon, name: "Notion" }], cost: "₹800/mo" },
+  { feature: "Retail POS", replaces: [{ icon: RetailIcon, name: "Lightspeed" }], cost: "₹3,500/mo" },
+  { feature: "Invoicing & eSign", replaces: [{ icon: InvoicingIcon, name: "Vyapar" }, { icon: SignIcon, name: "DocuSign" }], cost: "₹2,200/mo" },
+  { feature: "Projects & HR", replaces: [{ icon: ProjectsIcon, name: "Asana" }, { icon: HrIcon, name: "Keka" }], cost: "₹2,800/mo" },
+  { feature: "Helpdesk & Tickets", replaces: [{ icon: HelpdeskIcon, name: "Zendesk" }], cost: "₹4,200/mo" },
 ];
 
 /* ─── Section ──────────────────────────────────────────────────────────────── */
@@ -406,11 +295,43 @@ interface AppsComparisonSectionProps {
   onOpenGetStarted?: () => void;
 }
 
+/* Pointer-tracked emerald glow — shared inline style per element */
+const glowStyle = (radius: number, border = 1.5): React.CSSProperties =>
+  ({
+    "--base": 160,
+    "--spread": 80,
+    "--radius": radius,
+    "--border": border,
+    "--backdrop": "hsl(160 30% 60% / 0.06)",
+    "--backup-border": "var(--backdrop)",
+    "--size": 230,
+    "--outer": 1,
+    "--border-size": "calc(var(--border, 2) * 1px)",
+    "--spotlight-size": "calc(var(--size, 150) * 1px)",
+    "--hue": "calc(var(--base) + (var(--xp, 0) * var(--spread, 0)))",
+    border: "var(--border-size) solid var(--backup-border)",
+    position: "relative",
+  }) as React.CSSProperties;
+
 export const AppsComparisonSection: React.FC<AppsComparisonSectionProps> = ({
   onOpenGetStarted,
 }) => {
-  const [view, setView] = useState<"without" | "with">("without");
-  const withCodiic = view === "with";
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Track the pointer once — CSS vars set on the panel flow down to every
+  // data-glow row, and fixed-attachment backgrounds land under the cursor.
+  useEffect(() => {
+    const sync = (e: PointerEvent) => {
+      const el = panelRef.current;
+      if (!el) return;
+      el.style.setProperty("--x", e.clientX.toFixed(2));
+      el.style.setProperty("--xp", (e.clientX / window.innerWidth).toFixed(2));
+      el.style.setProperty("--y", e.clientY.toFixed(2));
+      el.style.setProperty("--yp", (e.clientY / window.innerHeight).toFixed(2));
+    };
+    document.addEventListener("pointermove", sync);
+    return () => document.removeEventListener("pointermove", sync);
+  }, []);
 
   return (
     <section id="one-platform" className="relative bg-transparent py-16 sm:py-24">
@@ -430,230 +351,177 @@ export const AppsComparisonSection: React.FC<AppsComparisonSectionProps> = ({
             shouldn&apos;t live in separate systems. CODIIC brings everything
             together in one connected platform.
           </p>
-
-          {/* Segmented control */}
-          <div className="mt-8 inline-flex relative rounded-full bg-white border border-[#E5E7E1] p-1 shadow-sm">
-            <motion.span
-              aria-hidden
-              initial={false}
-              animate={{ x: withCodiic ? "100%" : "0%" }}
-              transition={{ type: "spring", stiffness: 380, damping: 34 }}
-              className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#075C46]"
-            />
-            {(["without", "with"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setView(v)}
-                aria-pressed={view === v}
-                className={`relative z-10 w-32 sm:w-36 py-2 rounded-full text-[13px] font-bold transition-colors duration-300 cursor-pointer ${
-                  view === v ? "text-white" : "text-[#64706B] hover:text-[#111827]"
-                }`}
-              >
-                {v === "without" ? "Without CODIIC" : "With CODIIC"}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* ── The disconnected stack ──────────────────────────── */}
-        <div className="mt-12 sm:mt-16">
-          <div className="text-center">
-            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#64706B]">
-              The disconnected stack
-            </p>
-            <p className="mt-1.5 text-sm text-[#64706B]">
-              Separate tools. Separate logins. Separate data.
-            </p>
-          </div>
-
+        {/* ── Comparison table ────────────────────────────────── */}
+        <div className="mt-12 sm:mt-16 max-w-6xl mx-auto">
           <div
-            className={`relative mt-8 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              withCodiic ? "opacity-35 saturate-[0.35]" : "opacity-100"
-            }`}
+            ref={panelRef}
+            data-glow
+            style={glowStyle(28)}
+            className="relative rounded-[28px] bg-[linear-gradient(165deg,#0C1A33_0%,#0A1F26_45%,#06251C_100%)] shadow-[0_50px_90px_-45px_rgba(11,21,38,0.55)] px-4 py-8 sm:px-8 sm:py-10 overflow-hidden"
           >
-            {/* Fragmented connector hints — thin, muted, broken */}
-            {FRAGMENTS.map((f) => (
-              <span
-                key={f.cls}
-                aria-hidden
-                className={`hidden sm:block absolute border-dashed border-[#64706B]/25 ${f.cls}`}
-              />
-            ))}
+            {/* Top emerald glow + hairline + bottom green wash */}
+            <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[560px] h-[300px] rounded-full bg-[#34D399]/12 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-[#0E7A5C]/20 blur-3xl" />
+            <div className="pointer-events-none absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-[#34D399]/60 to-transparent" />
 
-            <div className="relative grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-7 sm:gap-x-6 sm:gap-y-8">
-              {APPS.map((app) => {
-                const Icon = app.icon;
-                return (
-                  <div key={app.name} className="flex flex-col items-center text-center">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white border border-[#E5E7E1] shadow-[0_8px_20px_-12px_rgba(17,24,39,0.18)] flex items-center justify-center transition-transform duration-300 hover:-translate-y-1">
-                      <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
-                    </div>
-                    <div className="mt-2.5 text-[13px] sm:text-sm font-semibold text-[#111827] leading-tight">
-                      {app.name}
-                    </div>
-                    <div className="mt-0.5 text-[11px] sm:text-xs text-[#64706B] leading-tight">
-                      {app.cat}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Lavender → mint → green converging transition ───── */}
-        <StackConvergence />
-
-        {/* ── The connected CODIIC platform ───────────────────── */}
-        <div
-          className={`relative max-w-4xl mx-auto rounded-3xl bg-white border transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            withCodiic
-              ? "border-[#08745A]/30 shadow-[0_36px_90px_-34px_rgba(7,92,70,0.4)] ring-1 ring-[#08745A]/15"
-              : "border-[#E5E7E1] shadow-[0_20px_50px_-30px_rgba(17,24,39,0.25)] opacity-90"
-          }`}
-        >
-          <div className="px-5 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 text-center">
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-[#075C46] shadow-[0_14px_34px_-12px_rgba(7,92,70,0.6)] flex items-center justify-center">
-              <Image
-                src="/logo_withot text.png"
-                alt="CODIIC"
-                width={32}
-                height={32}
-                className="object-contain brightness-0 invert"
-              />
-            </div>
-            <h3 className="mt-5 text-2xl sm:text-3xl lg:text-4xl font-bold text-[#111827] tracking-[-0.03em] leading-tight">
-              One platform. Every app.
+            <h3 className="relative text-center text-xl sm:text-2xl lg:text-[28px] font-bold text-white tracking-tight">
+              What&apos;s included with CODIIC
             </h3>
-            <p className="mt-2 text-sm sm:text-base text-[#64706B]">
-              All tools. Every feature. One login.
+            <p className="relative mt-2 text-center text-[13px] text-slate-400 font-medium">
+              Every tool below. Every feature. One login.
             </p>
-          </div>
 
-          {/* Modules wired into the platform */}
-          <div className="relative px-5 pb-8 sm:px-10 sm:pb-10">
-            <div className="relative">
-              {/* Connector lines fanning from the hub into every module */}
-              <svg
-                aria-hidden
-                viewBox="0 0 800 210"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 w-full h-full"
-                fill="none"
-              >
-                {MODULES.map((_, i) => {
-                  const col = i % 4;
-                  const row = Math.floor(i / 4);
-                  const x = 100 + col * 200;
-                  const y = row === 0 ? 62 : 168;
-                  return (
-                    <path
-                      key={i}
-                      d={`M400,0 C400,${y * 0.45} ${x},${y * 0.55} ${x},${y}`}
-                      stroke="#08745A"
-                      strokeWidth="1.5"
-                      strokeDasharray="5 6"
-                      strokeLinecap="round"
-                      className="transition-opacity duration-700"
-                      opacity={withCodiic ? 0.65 : 0.15}
-                      pathLength={100}
-                      style={{
-                        strokeDashoffset: 0,
-                      }}
-                    />
-                  );
-                })}
-              </svg>
+            {/* Column headers (desktop) */}
+            <div className="relative mt-8 hidden sm:grid grid-cols-[1.3fr_1fr_0.8fr_0.6fr] items-center gap-x-4 px-5 pb-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                Features
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                Replaces
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                Other tools
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#34D399] flex items-center gap-1.5">
+                <Image
+                  src="/logo_withot text.png"
+                  alt="CODIIC"
+                  width={14}
+                  height={14}
+                  className="object-contain"
+                />
+                CODIIC
+              </span>
+            </div>
 
-              <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-6">
-                {MODULES.map((m) => {
-                  const Icon = m.icon;
-                  return (
-                    <div
-                      key={m.name}
-                      className="flex items-center gap-2.5 rounded-xl bg-[#F7F6EF] border border-[#E5E7E1] px-3 py-2.5 transition-colors duration-300 hover:border-[#9FE8C5]"
+            {/* Rows — mobile: compact 2-col cards */}
+            <div className="relative grid grid-cols-2 gap-2 sm:hidden">
+              {ROWS.map((row, i) => (
+                <div
+                  key={row.feature}
+                  data-glow
+                  style={glowStyle(12)}
+                  className="rounded-xl bg-white/[0.04] p-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center -space-x-1.5">
+                      {row.replaces.map((r) => {
+                        const Icon = r.icon;
+                        return (
+                          <span
+                            key={r.name}
+                            title={r.name}
+                            className="w-6 h-6 rounded-full bg-white flex items-center justify-center ring-2 ring-[#0A1730]"
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                        );
+                      })}
+                    </span>
+                    <motion.span
+                      initial={{ scale: 0, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true, margin: "-30px" }}
+                      transition={{ type: "spring", stiffness: 420, damping: 18, delay: i * 0.04 }}
+                      className="w-6 h-6 rounded-full bg-[#0C1B33] ring-1 ring-[#34D399]/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_10px_rgba(52,211,153,0.3)] flex items-center justify-center shrink-0 animate-check-glow"
                     >
-                      <span className="w-8 h-8 shrink-0 rounded-lg bg-white ring-1 ring-black/[0.05] flex items-center justify-center">
-                        <Icon className="w-5 h-5" />
-                      </span>
-                      <span className="text-xs sm:text-[13px] font-semibold text-[#111827] leading-tight">
-                        {m.name}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+                      <Check className="w-3 h-3 text-[#34D399] [filter:drop-shadow(0_0_4px_rgba(52,211,153,0.9))]" strokeWidth={3.5} />
+                    </motion.span>
+                  </div>
+                  <p className="mt-2.5 text-[11px] font-bold text-white uppercase tracking-wide leading-tight">
+                    {row.feature}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-semibold text-slate-400">{row.cost}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Rows — desktop: pill table */}
+            <div className="relative hidden sm:flex flex-col gap-2.5">
+              {ROWS.map((row, i) => (
+                <div
+                  key={row.feature}
+                  data-glow
+                  style={glowStyle(999)}
+                  className="group grid grid-cols-[1.3fr_1fr_0.8fr_0.6fr] items-center gap-x-4 rounded-full bg-white/[0.04] px-5 py-3 transition-colors duration-200 hover:bg-white/[0.07]"
+                >
+                  {/* Feature */}
+                  <span className="text-[13px] font-bold text-white uppercase tracking-wide truncate">
+                    {row.feature}
+                  </span>
+
+                  {/* Replaces */}
+                  <span className="flex items-center -space-x-1.5 h-full border-l border-white/10 pl-5">
+                    {row.replaces.map((r) => {
+                      const Icon = r.icon;
+                      return (
+                        <span
+                          key={r.name}
+                          title={r.name}
+                          className="w-8 h-8 rounded-full bg-white flex items-center justify-center ring-2 ring-[#0A1730] transition-transform duration-200 group-hover:-translate-y-0.5"
+                        >
+                          <Icon className="w-5 h-5" />
+                        </span>
+                      );
+                    })}
+                  </span>
+
+                  {/* Other tools cost */}
+                  <span className="flex items-center h-full border-l border-white/10 pl-5 text-[13px] font-bold text-white uppercase tracking-wide">
+                    {row.cost}
+                  </span>
+
+                  {/* CODIIC included check */}
+                  <span className="flex items-center h-full border-l border-white/10 pl-5">
+                    <motion.span
+                      initial={{ scale: 0, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true, margin: "-30px" }}
+                      transition={{ type: "spring", stiffness: 420, damping: 18, delay: i * 0.04 }}
+                      className="w-8 h-8 rounded-full bg-[#0C1B33] ring-1 ring-[#34D399]/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_12px_rgba(52,211,153,0.35)] flex items-center justify-center animate-check-glow"
+                    >
+                      <Check className="w-4 h-4 text-[#34D399] [filter:drop-shadow(0_0_5px_rgba(52,211,153,0.9))]" strokeWidth={3.5} />
+                    </motion.span>
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Overall price row */}
+            <div
+              data-glow
+              style={glowStyle(999)}
+              className="relative mt-2 sm:mt-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1.3fr_1fr_0.8fr_0.6fr] items-center gap-x-4 rounded-2xl sm:rounded-full bg-[#34D399]/10 px-4 sm:px-5 py-4"
+            >
+              <span className="text-[12px] sm:text-[13px] font-bold text-[#34D399] uppercase tracking-[0.18em]">
+                Overall price
+                <span className="block sm:hidden mt-0.5 text-[10px] font-semibold text-slate-400 normal-case tracking-normal line-through">
+                  ₹60,000+/month
+                </span>
+              </span>
+              <span className="hidden sm:block" />
+              <span className="hidden sm:block text-[13px] font-bold text-slate-300 line-through decoration-slate-500">
+                ₹60,000+/month
+              </span>
+              <span className="justify-self-end sm:justify-self-start text-lg sm:text-xl font-extrabold text-[#34D399] tracking-tight whitespace-nowrap">
+                ₹1<span className="text-[13px] font-bold">/day</span>
+              </span>
+            </div>
+
+            {/* CTA */}
+            <div className="relative mt-7 flex justify-center">
+              <button
+                type="button"
+                onClick={onOpenGetStarted}
+                className="group inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-[#E8F5EF] text-[#0B1526] text-sm font-bold shadow-[0_16px_40px_-14px_rgba(255,255,255,0.35)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
+              >
+                Start free — ₹1/day
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
             </div>
           </div>
-        </div>
-
-        {/* ── Pricing comparison ──────────────────────────────── */}
-        <div className="mt-14 sm:mt-16 grid sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
-          {/* Without CODIIC */}
-          <div
-            className={`rounded-2xl bg-[#F1EFE7] border p-6 sm:p-8 transition-all duration-500 ${
-              view === "without"
-                ? "border-[#111827]/15 ring-2 ring-[#111827]/10"
-                : "border-[#E5E7E1]"
-            }`}
-          >
-            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#64706B]">
-              Without CODIIC
-            </p>
-            <p className="mt-2 text-sm text-[#64706B] leading-relaxed">
-              Multiple tools. Multiple subscriptions. Multiple logins.
-            </p>
-            <div className="mt-5 flex items-baseline gap-1.5">
-              <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#111827]">
-                ₹40,000+
-              </span>
-              <span className="text-sm font-semibold text-[#64706B]">/mo</span>
-            </div>
-            <p className="mt-3 text-xs text-[#64706B]">
-              Illustrative cost of a fragmented software stack.{" "}
-              <span className="font-semibold text-[#111827]">
-                Each billed per seat, per month.
-              </span>
-            </p>
-          </div>
-
-          {/* With CODIIC */}
-          <div
-            className={`rounded-2xl bg-[#075C46] border p-6 sm:p-8 transition-all duration-500 ${
-              withCodiic
-                ? "border-[#08745A] ring-2 ring-[#08745A]/40 shadow-[0_24px_60px_-28px_rgba(7,92,70,0.5)]"
-                : "border-transparent"
-            }`}
-          >
-            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#9FE8C5]">
-              With CODIIC
-            </p>
-            <p className="mt-2 text-sm text-white/70 leading-relaxed">
-              One connected platform. One simple starting price.
-            </p>
-            <div className="mt-5 flex items-baseline gap-1.5">
-              <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                ₹1
-              </span>
-              <span className="text-sm font-semibold text-[#9FE8C5]">/day</span>
-            </div>
-            <p className="mt-3 text-xs text-white/60">
-              Start with just ₹1 per day.
-            </p>
-          </div>
-        </div>
-
-        {/* ── CTA into the next section ───────────────────────── */}
-        <div className="mt-10 flex justify-center">
-          <button
-            type="button"
-            onClick={onOpenGetStarted}
-            className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#08745A] hover:bg-[#075C46] text-white text-sm font-bold shadow-[0_16px_40px_-14px_rgba(8,116,90,0.6)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
-          >
-            Start free — ₹1/day
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
         </div>
       </div>
     </section>
